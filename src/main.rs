@@ -1,23 +1,33 @@
 mod controls;
+mod core;
 mod details;
 mod navigation;
 mod styles;
-mod core;
 
 use styles::get_app_layout;
 
+use color_eyre::{Result};
+use core::config::Config;
 use crossterm::event::{self, KeyCode};
 use details::render_details_panel;
 use navigation::render_nav_panel;
-use core::config::Config;
 
 use ratatui::widgets::ListState;
 use ratatui::{DefaultTerminal, Frame};
-fn main() -> color_eyre::Result<()> {
+fn main() -> Result<()> {
     color_eyre::install()?;
     // ratatui::run(app)?;
     let config = Config::new();
-    dbg!(config);
+
+    match config {
+        Ok(config) => {
+            dbg!(config);
+        }
+        Err(err) => {
+            eprintln!("{}", err)
+        }
+    }
+
     Ok(())
 }
 

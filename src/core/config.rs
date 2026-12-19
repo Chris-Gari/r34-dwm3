@@ -1,5 +1,5 @@
 use color_eyre::Result;
-use color_eyre::eyre::eyre;
+use color_eyre::eyre::{Context, eyre};
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
@@ -20,8 +20,11 @@ impl Config {
 }
 
 fn read_config(path: PathBuf) -> Result<Config> {
-    let content = fs::read_to_string(path)?;
-    let json: HashMap<String, String> = serde_json::from_str(&content)?;
+    let content = fs::read_to_string(&path)?;
+    let json: HashMap<String, String> = serde_json::from_str(&content).wrap_err(format!(
+        "Config values must be JSON strings. Config was found at {}.",
+        &path.display()
+    ))?;
     let config = parse_config(json)?;
     Ok(config)
 }

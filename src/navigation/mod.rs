@@ -1,5 +1,5 @@
 use crate::controls::Actions;
-use crate::styles::{BORDER_STYLE};
+use crate::styles::BORDER_STYLE;
 
 use ratatui::Frame;
 use ratatui::layout::Rect;

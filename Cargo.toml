@@ -1,0 +1,22 @@
+[package]
+name = "r34-dwm3"
+version = "0.1.0"
+description = "R34 Download Manager"
+edition = "2026"
+
+[dependencies]
+booru-rs = "2.0.1"
+color-eyre = "0.6.5"
+crossterm = "0.29.0"
+dirs = "7.0.0"
+ratatui = "0.30.2"
+reqwest = "0.13.5"
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["full"] }
+
+# Read the optimization guideline for more details: https://ratatui.rs/recipes/apps/release-your-app/#optimizations
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

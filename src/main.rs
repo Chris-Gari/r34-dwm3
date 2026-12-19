@@ -1,0 +1,45 @@
+mod controls;
+mod details;
+mod navigation;
+mod styles;
+mod core;
+
+use styles::get_app_layout;
+
+use crossterm::event::{self, KeyCode};
+use details::render_details_panel;
+use navigation::render_nav_panel;
+use core::config::Config;
+
+use ratatui::widgets::ListState;
+use ratatui::{DefaultTerminal, Frame};
+fn main() -> color_eyre::Result<()> {
+    color_eyre::install()?;
+    // ratatui::run(app)?;
+    let config = Config::new();
+    dbg!(config);
+    Ok(())
+}
+
+fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
+    let mut nav_state = ListState::default().with_selected(Some(0));
+
+    'main: loop {
+        terminal.draw(|frame| render(frame, &mut nav_state))?;
+        if let Some(key) = event::read()?.as_key_press_event() {
+            match key.code {
+                KeyCode::Down => nav_state.select_next(),
+                KeyCode::Up => nav_state.select_previous(),
+                KeyCode::Enter => controls::enter(nav_state.selected()),
+                KeyCode::Char('q') | KeyCode::Esc => break 'main Ok(()),
+                _ => {}
+            }
+        }
+    }
+}
+
+fn render(frame: &mut Frame, nav_state: &mut ListState) {
+    let layout = get_app_layout(frame.area());
+    render_nav_panel(frame, nav_state, layout[0]);
+    render_details_panel(frame, layout[1]);
+}

@@ -7,8 +7,9 @@ extern crate dirs;
 
 #[derive(Debug)]
 pub struct Config {
-    r34_api_key: String,
-    r34_user: String,
+    pub r34_api_key: String,
+    pub r34_user: String,
+    pub database_url: String,
 }
 
 impl Config {
@@ -32,9 +33,13 @@ fn read_config(path: PathBuf) -> Result<Config> {
 fn parse_config(json: HashMap<String, String>) -> Result<Config> {
     let api_key = json.get("API_KEY").ok_or_else(|| eyre!("no API_KEY set"))?;
     let user_id = json.get("USER_ID").ok_or_else(|| eyre!("no USER_ID set"))?;
+    let database_url = json
+        .get("DATABASE_URL")
+        .ok_or_else(|| eyre!("no DATABASE_URL set"))?;
     Ok(Config {
         r34_api_key: String::from(api_key),
         r34_user: String::from(user_id),
+        database_url: String::from(database_url),
     })
 }
 

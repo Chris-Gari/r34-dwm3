@@ -77,7 +77,8 @@ fn get_u32(json: &serde_json::Map<String, Value>, key: &str) -> Result<u32> {
 }
 
 fn config_path() -> Result<std::path::PathBuf> {
-    let mut config_dir = dirs::config_dir().ok_or_else(|| eyre!("no config dir"))?;
+    let mut config_dir = std::env::current_dir().wrap_err("no current dir")?;
+    // let mut config_dir = dirs::config_dir().ok_or_else(|| eyre!("no config dir"))?;
     config_dir.push("r34_dwm");
     config_dir.push("config.json");
     Ok(config_dir)
@@ -85,8 +86,9 @@ fn config_path() -> Result<std::path::PathBuf> {
 
 fn create_config(path: &std::path::Path) -> Result<()> {
     if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)
-            .wrap_err_with(|| format!("Failed to create config directory at {}", parent.display()))?;
+        fs::create_dir_all(parent).wrap_err_with(|| {
+            format!("Failed to create config directory at {}", parent.display())
+        })?;
     }
 
     let default = serde_json::json!({
@@ -103,4 +105,3 @@ fn create_config(path: &std::path::Path) -> Result<()> {
 
     Ok(())
 }
-

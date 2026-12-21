@@ -1,0 +1,21 @@
+-- Your SQL goes here
+CREATE TABLE posts (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "hash" TEXT NOT NULL UNIQUE,
+  "path" TEXT,
+  downloaded BOOLEAN NOT NULL DEFAULT 0
+);
+
+CREATE TABLE artists (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE schedule (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    count INTEGER NOT NULL,
+    artist_id INTEGER NOT NULL,
+
+    FOREIGN KEY (artist_id)
+        REFERENCES artists(id)
+);

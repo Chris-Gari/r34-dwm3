@@ -15,6 +15,11 @@ pub struct Config {
 impl Config {
     pub fn new() -> Result<Config> {
         let config_path = config_path()?;
+
+        if !config_path.exists() {
+            create_config(&config_path)?;
+        };
+
         let config = read_config(config_path)?;
         Ok(config)
     }
@@ -73,7 +78,29 @@ fn get_u32(json: &serde_json::Map<String, Value>, key: &str) -> Result<u32> {
 
 fn config_path() -> Result<std::path::PathBuf> {
     let mut config_dir = dirs::config_dir().ok_or_else(|| eyre!("no config dir"))?;
-    config_dir.push("r34_dwm2");
+    config_dir.push("r34_dwm");
     config_dir.push("config.json");
     Ok(config_dir)
 }
+
+fn create_config(path: &std::path::Path) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .wrap_err_with(|| format!("Failed to create config directory at {}", parent.display()))?;
+    }
+
+    let default = serde_json::json!({
+        "API_KEY": "",
+        "USER_ID": 0,
+        "DATABASE_URL": "sqlite:r34.db"
+    });
+
+    fs::write(
+        path,
+        serde_json::to_string_pretty(&default).wrap_err("Failed to serialize default config")?,
+    )
+    .wrap_err_with(|| format!("Failed to create config file at {}", path.display()))?;
+
+    Ok(())
+}
+

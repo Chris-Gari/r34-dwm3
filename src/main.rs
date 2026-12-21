@@ -6,7 +6,7 @@ mod styles;
 
 use styles::get_app_layout;
 
-use color_eyre::{Result};
+use color_eyre::Result;
 use core::config::Config;
 use crossterm::event::{self, KeyCode};
 use details::render_details_panel;
@@ -16,18 +16,10 @@ use ratatui::widgets::ListState;
 use ratatui::{DefaultTerminal, Frame};
 fn main() -> Result<()> {
     color_eyre::install()?;
+    let config = Config::new()?;
+    let backend = core::api::Backend::new(&config)?;
+
     // ratatui::run(app)?;
-    let config = Config::new();
-
-    match config {
-        Ok(config) => {
-            dbg!(config);
-        }
-        Err(err) => {
-            eprintln!("{}", err)
-        }
-    }
-
     Ok(())
 }
 

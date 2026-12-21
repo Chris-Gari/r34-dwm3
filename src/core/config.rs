@@ -26,9 +26,12 @@ fn read_config(path: PathBuf) -> Result<Config> {
         "Failed to parse config JSON at {}.",
         &path.display()
     ))?;
-    let json = json
-        .as_object()
-        .ok_or_else(|| eyre!("Config must be a JSON object. Config was found at {}.", path.display()))?;
+    let json = json.as_object().ok_or_else(|| {
+        eyre!(
+            "Config must be a JSON object. Config was found at {}.",
+            path.display()
+        )
+    })?;
     let config = parse_config(json)?;
     Ok(config)
 }

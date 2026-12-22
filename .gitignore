@@ -2,3 +2,6 @@ target/
 
 # Datbases
 *.db
+
+# Config
+r34_dwm/

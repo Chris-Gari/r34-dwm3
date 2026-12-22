@@ -19,7 +19,6 @@ diesel::table! {
 diesel::table! {
     schedule (id) {
         id -> Integer,
-        count -> Integer,
         artist_id -> Integer,
     }
 }

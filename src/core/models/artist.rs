@@ -1,0 +1,15 @@
+use crate::core::schema::artists;
+use diesel::prelude::*;
+
+#[derive(HasQuery)]
+#[diesel(table_name = artists)]
+pub struct Artist {
+    pub id: i32,
+    pub name: String,
+}
+
+#[derive(Insertable)]
+#[diesel(table_name = artists)]
+pub struct NewArtist<'a> {
+    pub name: &'a str,
+}

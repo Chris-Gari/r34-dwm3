@@ -13,7 +13,6 @@ CREATE TABLE artists (
 
 CREATE TABLE schedule (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    count INTEGER NOT NULL,
     artist_id INTEGER NOT NULL,
 
     FOREIGN KEY (artist_id)

@@ -12,7 +12,7 @@ impl<'a> ScheduleService<'a> {
         ScheduleService { conn }
     }
 
-    pub fn create_schedule(&mut self, artist_id: i32) -> Result<Schedule> {
+    pub fn create_schedule(self, artist_id: i32) -> Result<Schedule> {
         let new_schedule = NewSchedule { artist_id };
         let ret = diesel::insert_into(schedule::table)
             .values(new_schedule)

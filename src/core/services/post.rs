@@ -12,7 +12,7 @@ impl<'a> PostService<'a> {
         PostService { conn }
     }
 
-    pub fn create_post(&mut self, hash: &str) -> Result<Post> {
+    pub fn create_post(self, hash: &str) -> Result<Post> {
         let new_post = NewPost { hash };
         let ret = diesel::insert_into(posts::table)
             .values(new_post)

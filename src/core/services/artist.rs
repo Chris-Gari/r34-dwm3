@@ -12,7 +12,7 @@ impl<'a> ArtistService<'a> {
         ArtistService { conn }
     }
 
-    pub fn create_artist(&mut self, name: &str) -> Result<Artist> {
+    pub fn create_artist(self, name: &str) -> Result<Artist> {
         let new_artist = NewArtist { name };
         let ret = diesel::insert_into(artists::table)
             .values(new_artist)

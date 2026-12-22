@@ -7,8 +7,8 @@ pub struct PostService<'a> {
     conn: &'a mut SqliteConnection,
 }
 
-impl PostService<'_> {
-    pub fn new<'a>(conn: &'a mut SqliteConnection) -> PostService {
+impl<'a> PostService<'a> {
+    pub fn new(conn: &'a mut SqliteConnection) -> Self {
         PostService { conn }
     }
 

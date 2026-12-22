@@ -1,5 +1,5 @@
 pub mod api;
 pub mod config;
 pub mod models;
-mod services;
-mod schema;
+pub mod services;
+pub mod schema;

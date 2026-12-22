@@ -7,8 +7,8 @@ pub struct ScheduleService<'a> {
     conn: &'a mut SqliteConnection,
 }
 
-impl ScheduleService<'_> {
-    pub fn new<'a>(conn: &'a mut SqliteConnection) -> ScheduleService {
+impl<'a> ScheduleService<'a> {
+    pub fn new(conn: &'a mut SqliteConnection) -> Self {
         ScheduleService { conn }
     }
 

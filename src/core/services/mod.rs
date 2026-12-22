@@ -1,3 +1,7 @@
-pub mod artist;
-pub mod post;
-pub mod schedule;
+mod artist;
+mod post;
+mod schedule;
+
+pub use artist::ArtistService;
+pub use post::PostService;
+pub use schedule::ScheduleService;

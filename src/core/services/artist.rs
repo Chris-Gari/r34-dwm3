@@ -7,8 +7,8 @@ pub struct ArtistService<'a> {
     conn: &'a mut SqliteConnection,
 }
 
-impl ArtistService<'_> {
-    pub fn new<'a>(conn: &'a mut SqliteConnection) -> ArtistService {
+impl<'a> ArtistService<'a> {
+    pub fn new(conn: &'a mut SqliteConnection) -> Self {
         ArtistService { conn }
     }
 

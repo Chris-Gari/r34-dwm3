@@ -10,6 +10,7 @@ pub struct Config {
     pub r34_api_key: String,
     pub r34_user: u32,
     pub database_url: String,
+    pub stash_api_key: String
 }
 
 impl Config {
@@ -45,10 +46,12 @@ fn parse_config(json: &serde_json::Map<String, Value>) -> Result<Config> {
     let r34_api_key = get_string(json, "API_KEY")?;
     let r34_user = get_u32(json, "USER_ID")?;
     let database_url = get_string(json, "DATABASE_URL")?;
+    let stash_api_key = get_string(json, "STASH_API_KEY")?;
     Ok(Config {
         r34_api_key,
         r34_user,
         database_url,
+        stash_api_key
     })
 }
 

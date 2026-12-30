@@ -1,4 +1,5 @@
-mod controls;
+mod actions;
+mod controller;
 mod core;
 mod details;
 mod navigation;
@@ -6,7 +7,9 @@ mod styles;
 
 use styles::get_app_layout;
 
+use crate::controller::Controller;
 use color_eyre::Result;
+use core::api::Backend;
 use core::config::Config;
 use crossterm::event::{self, KeyCode};
 use details::render_details_panel;
@@ -14,17 +17,19 @@ use navigation::render_nav_panel;
 
 use ratatui::widgets::ListState;
 use ratatui::{DefaultTerminal, Frame};
-fn main() -> Result<()> {
+
+#[tokio::main]
+async fn main() -> Result<()> {
     color_eyre::install()?;
     let config = Config::new()?;
-    let backend = core::api::Backend::new(&config)?;
-
-    // ratatui::run(app)?;
+    let backend: Backend = core::api::Backend::new(&config).await?;
+    ratatui::run(|t: &mut DefaultTerminal| app(t, &backend))?;
     Ok(())
 }
 
-fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
+fn app(terminal: &mut DefaultTerminal, backend: &Backend) -> std::io::Result<()> {
     let mut nav_state = ListState::default().with_selected(Some(0));
+    let controller: &Controller = &Controller::new(backend);
 
     'main: loop {
         terminal.draw(|frame| render(frame, &mut nav_state))?;
@@ -32,7 +37,7 @@ fn app(terminal: &mut DefaultTerminal) -> std::io::Result<()> {
             match key.code {
                 KeyCode::Down => nav_state.select_next(),
                 KeyCode::Up => nav_state.select_previous(),
-                KeyCode::Enter => controls::enter(nav_state.selected()),
+                KeyCode::Enter => controller.enter(nav_state.selected()),
                 KeyCode::Char('q') | KeyCode::Esc => break 'main Ok(()),
                 _ => {}
             }

@@ -1,4 +1,4 @@
-use crate::controls::Actions;
+use crate::actions::Actions;
 use crate::styles::BORDER_STYLE;
 
 use ratatui::Frame;

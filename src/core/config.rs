@@ -79,12 +79,18 @@ fn get_u32(json: &serde_json::Map<String, Value>, key: &str) -> Result<u32> {
     }
 }
 
-fn config_path() -> Result<std::path::PathBuf> {
-    let mut config_dir = std::env::current_dir().wrap_err("no current dir")?;
-    // let mut config_dir = dirs::config_dir().ok_or_else(|| eyre!("no config dir"))?;
-    config_dir.push("r34_dwm");
-    config_dir.push("config.json");
-    Ok(config_dir)
+#[cfg(debug_assertions)]
+fn config_path() -> Result<PathBuf> {
+    let mut path = std::env::current_dir().wrap_err("no current dir")?;
+    path.push("r34_dwm/config.json");
+    Ok(path)
+}
+
+#[cfg(not(debug_assertions))]
+fn config_path() -> Result<PathBuf> {
+    let mut path = dirs::config_dir().ok_or_else(|| eyre!("no config dir"))?;
+    path.push("r34-dwm/config.json");
+    Ok(path)
 }
 
 fn create_config(path: &std::path::Path) -> Result<()> {

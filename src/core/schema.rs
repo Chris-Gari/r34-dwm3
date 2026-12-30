@@ -4,6 +4,7 @@ diesel::table! {
     artists (id) {
         id -> Integer,
         name -> Text,
+        stash_id -> Integer,
     }
 }
 

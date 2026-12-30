@@ -8,7 +8,8 @@ CREATE TABLE posts (
 
 CREATE TABLE artists (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "name" TEXT NOT NULL UNIQUE
+    "name" TEXT NOT NULL UNIQUE,
+    stash_id INTEGER NOT NULL
 );
 
 CREATE TABLE schedule (

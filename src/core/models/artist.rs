@@ -6,7 +6,7 @@ use diesel::prelude::*;
 pub struct Artist {
     pub id: i32,
     pub name: String,
-    pub stash_id: i32
+    pub stash_id: i32,
 }
 
 #[derive(Insertable)]

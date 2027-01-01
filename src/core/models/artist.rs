@@ -11,7 +11,7 @@ pub struct Artist {
 
 #[derive(Insertable)]
 #[diesel(table_name = artists)]
-pub struct NewArtist<'a> {
-    pub name: &'a str,
+pub struct NewArtist {
+    pub name: String,
     pub stash_id: i32,
 }

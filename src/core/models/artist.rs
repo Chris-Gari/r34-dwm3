@@ -13,4 +13,5 @@ pub struct Artist {
 #[diesel(table_name = artists)]
 pub struct NewArtist<'a> {
     pub name: &'a str,
+    pub stash_id: i32,
 }

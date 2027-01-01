@@ -59,4 +59,5 @@ impl Backend {
         let artist: Artist = artist_service.create_artist(name, performer_id)?;
         Ok(artist)
     }
+
 }

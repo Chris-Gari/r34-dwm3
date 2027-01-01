@@ -11,6 +11,9 @@ enum ConfigKey {
     Rule34UserId,
     DatabaseUrl,
     StashApiKey,
+    StashUrl,
+    MediaDrives,
+    Rule34ApiUrl,
 }
 
 impl ConfigKey {
@@ -20,9 +23,13 @@ impl ConfigKey {
             ConfigKey::Rule34UserId => "RULE34_USER_ID",
             ConfigKey::DatabaseUrl => "R34DWM_DATABASE_URL",
             ConfigKey::StashApiKey => "STASH_API_KEY",
+            ConfigKey::StashUrl => "STASH_URL",
+            ConfigKey::MediaDrives => "R34DWM_MEDIA_DRIVES",
+            ConfigKey::Rule34ApiUrl => "RULE34_API_URL",
         }
     }
 }
+
 
 #[derive(Debug)]
 pub struct Config {
@@ -30,7 +37,17 @@ pub struct Config {
     pub r34_user: u32,
     pub database_url: String,
     pub stash_api_key: String,
+    /// Base URL of the Stash server including the port, e.g. `http://localhost:9999` or
+    /// `https://stash.example.com` behind a reverse proxy. `/graphql` is optional.
+    pub stash_url: String,
+    /// Root of each drive used for media, e.g. `/mnt/drive1`. Files go under
+    /// `<drive>/r34dwm_media/<artist>/`.
+    pub media_drives: Vec<PathBuf>,
+    /// Base URL of a Rule34-compatible API (`/index.php` is appended by booru-rs). `None`
+    /// uses the official API; set it to point the app at a mirror or a fake server.
+    pub r34_api_url: Option<String>,
 }
+
 
 impl Config {
     pub fn new() -> Result<Config> {
@@ -66,11 +83,17 @@ fn parse_config(json: &serde_json::Map<String, Value>) -> Result<Config> {
     let r34_user = get_u32(json, ConfigKey::Rule34UserId)?;
     let database_url = get_string(json, ConfigKey::DatabaseUrl)?;
     let stash_api_key = get_string(json, ConfigKey::StashApiKey)?;
+    let stash_url = get_url(json, ConfigKey::StashUrl)?;
+    let media_drives = get_path_list(json, ConfigKey::MediaDrives)?;
+    let r34_api_url = get_optional_url(json, ConfigKey::Rule34ApiUrl)?;
     Ok(Config {
         r34_api_key,
         r34_user,
         database_url,
         stash_api_key,
+        stash_url,
+        media_drives,
+        r34_api_url,
     })
 }
 
@@ -83,6 +106,50 @@ fn get_string(json: &serde_json::Map<String, Value>, key: ConfigKey) -> Result<S
         Some(_) => Err(eyre!("{name} must be a string, number, or bool")),
         None => Err(eyre!("no {name} set")),
     }
+}
+
+fn get_url(json: &serde_json::Map<String, Value>, key: ConfigKey) -> Result<String> {
+    let name = key.as_str();
+    let url = get_string(json, key)?.trim().to_string();
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err(eyre!(
+            "{name} must be an http:// or https:// URL including the port if needed, e.g. http://localhost:9999"
+        ));
+    }
+    Ok(url)
+}
+
+
+/// Like [`get_url`], but a missing key or an empty string means "not set". A trailing `/` is
+/// dropped.
+fn get_optional_url(
+    json: &serde_json::Map<String, Value>,
+    key: ConfigKey,
+) -> Result<Option<String>> {
+    match json.get(key.as_str()) {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::String(s)) if s.trim().is_empty() => return Ok(None),
+        Some(_) => {}
+    }
+    let url = get_url(json, key)?;
+    Ok(Some(url.trim_end_matches('/').to_string()))
+}
+
+fn get_path_list(json: &serde_json::Map<String, Value>, key: ConfigKey) -> Result<Vec<PathBuf>> {
+    let name = key.as_str();
+    let Some(value) = json.get(name) else {
+        return Err(eyre!("no {name} set"));
+    };
+    let items = value
+        .as_array()
+        .ok_or_else(|| eyre!("{name} must be a list of paths, e.g. [\"/mnt/drive1\"]"))?;
+    items
+        .iter()
+        .map(|item| match item.as_str().map(str::trim) {
+            Some(path) if !path.is_empty() => Ok(PathBuf::from(path)),
+            _ => Err(eyre!("{name} entries must be non-empty path strings")),
+        })
+        .collect()
 }
 
 fn get_u32(json: &serde_json::Map<String, Value>, key: ConfigKey) -> Result<u32> {

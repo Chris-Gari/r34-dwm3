@@ -12,12 +12,19 @@ impl<'a> ArtistService<'a> {
         ArtistService { conn }
     }
 
-    pub fn create_artist(self, name: &str) -> Result<Artist> {
-        let new_artist = NewArtist { name };
+    pub fn create_artist(&mut self, name: &str, stash_id: i32) -> Result<Artist> {
+        let new_artist = NewArtist { name, stash_id };
         let ret = diesel::insert_into(artists::table)
             .values(new_artist)
             .returning(Artist::as_returning())
             .get_result(self.conn)?;
+        Ok(ret)
+    }
+
+    pub fn artist_exists(&mut self, name: &str) -> Result<bool> {
+        let ret = diesel::select(diesel::dsl::exists(
+            artists::table.filter(artists::name.eq(name))
+        )).get_result(self.conn)?;
         Ok(ret)
     }
 }

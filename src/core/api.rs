@@ -1,5 +1,6 @@
 use booru_rs::rule34::Client;
 use color_eyre::Result;
+use color_eyre::eyre::eyre;
 use diesel::prelude::*;
 use diesel::sqlite::SqliteConnection;
 
@@ -32,19 +33,30 @@ impl Backend {
         Ok(Backend { client, db, stash })
     }
 
-    pub async fn add_artist(&mut self, name: String) -> Result<Artist> {
-        let artist_service = ArtistService::new(&mut self.db);
-        let artist: Artist = artist_service.create_artist(&name)?;
-        let _: Performer = self
+    pub async fn add_artist(&mut self, name: &str) -> Result<Artist> {
+        let artist_service = &mut ArtistService::new(&mut self.db);
+
+        if artist_service.artist_exists(name)? {
+            return Err(eyre!("{name} is already added"));
+        }
+
+        let performer: Performer = self
             .stash
             .find_or_create_performer(
                 PerformerCreateInput {
-                    name,
+                    name: name.to_string(),
                     ..Default::default()
                 },
                 Some("id"),
             )
             .await?;
+        let performer_id = performer
+            .id
+            .as_ref()
+            .and_then(|id| id.as_i64())
+            .and_then(|id| i32::try_from(id).ok())
+            .ok_or_else(|| eyre!("Stash returned an invalid performer id for {name}"))?;
+        let artist: Artist = artist_service.create_artist(name, performer_id)?;
         Ok(artist)
     }
 }

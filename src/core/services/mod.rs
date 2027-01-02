@@ -1,7 +1,7 @@
 mod artist;
 mod post;
-mod schedule;
+mod roundrobin;
 
 pub use artist::ArtistService;
 pub use post::PostService;
-pub use schedule::ScheduleService;
+pub use roundrobin::RoundRobinService;
